@@ -1,0 +1,40 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install gcc
+        run: sudo apt-get update && sudo apt-get install -y gcc
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Install python deps
+        run: pip install -r tests/requirements.txt
+
+      - name: Lint AGENTS.md against ac.h
+        run: make rules
+
+      - name: o200k token budget
+        run: make tokens
+
+      - name: Macro coverage
+        run: make coverage
+
+      - name: Collision safety
+        run: make collisions
+
+      - name: Token savings (bench)
+        run: make bench
+
+      - name: Runtime parity (perf)
+        run: make perf
